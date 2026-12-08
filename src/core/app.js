@@ -3493,6 +3493,10 @@ function fadeOutTitleBgm(duration=1200) { return titleMusic.fadeOut(duration); }
       <div class="landing-bg"></div>
       <div class="landing-vignette"></div>
 
+      <button type="button" class="landing-install-guide" data-install-guide aria-haspopup="dialog" aria-label="画面追加方法の図解マニュアルを開く">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 10h6M12 7v6M10 18h4"/></svg>
+        <span>画面追加方法</span>
+      </button>
       <!-- BGM -->
       <button
         class="landing-music"
