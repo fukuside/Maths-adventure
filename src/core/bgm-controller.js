@@ -1,10 +1,11 @@
+import {bgmTracks} from './bgm-tracks.js';
 // One music owner per page; a new app instance disposes its predecessor.
 export function createBgmController({audio,canPlay=()=>true,onChange=()=>{},environment=globalThis}={}){
   const env=environment,key=Symbol.for('maths-adventure.bgm');
   env[key]?.dispose();
-  audio??=new env.Audio('/audio/title-bgm.mp3');audio.loop=true;audio.volume=.35;
+  audio??=new env.Audio(bgmTracks.top);audio.loop=true;audio.volume=.35;
   let playing=false,pending=false,version=0,frame=null,finishFade=null,fadePromise=null,disposed=false;
-  let track='/audio/title-bgm.mp3';
+  let track=bgmTracks.top;
   let channel;try{if(env.BroadcastChannel)channel=new env.BroadcastChannel('maths-adventure-bgm');}catch{}
   const notify=value=>{if(playing!==value){playing=value;onChange(value);}};
   const broadcast=type=>{try{channel?.postMessage({type});}catch{}};
