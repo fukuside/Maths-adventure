@@ -534,7 +534,7 @@ export function createApp(root) {
   ========================================================= */
 
   const titleMusic=createBgmController({
-    canPlay:()=>isSoundEnabled()&&!stageBgmFading&&['landing','title','player-select','player-create','legacy-migrate','world'].includes(screen),
+    canPlay:()=>isSoundEnabled()&&!stageBgmFading&&['landing','title','player-select','player-create','legacy-migrate','world','collection','partner'].includes(screen),
     onChange:playing=>{titleBgmPlaying=playing;render();}
   });
   watchSound(value=>{if(!value)stopTitleBgm();render();});
@@ -2962,7 +2962,7 @@ function sample(arr){
   function syncScreenBgm(){
     const changed=bgmScreen!==screen;bgmScreen=screen;
     if(screen==='game'&&stageBgmFading)return;
-    const track=screen==='landing'?bgmTracks.top:['title','player-select','player-create','legacy-migrate','world'].includes(screen)?bgmTracks.menu:null;
+    const track=screen==='landing'?bgmTracks.top:['title','player-select','player-create','legacy-migrate','world','collection','partner'].includes(screen)?bgmTracks.menu:null;
     if(!track){titleMusic.setTrack(null);return;}
     const changedTrack=titleMusic.setTrack(track),status=titleMusic.snapshot();
     if(isSoundEnabled()&&!stageBgmFading&&((changed&&status.fading)||(!status.playing&&!status.pending&&(changed||changedTrack))))void titleMusic.play();
