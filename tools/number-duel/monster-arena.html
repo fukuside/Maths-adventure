@@ -57,7 +57,7 @@ button:hover:not(:disabled),button:focus-visible{filter:brightness(1.2)}button:d
 @keyframes slash{0%{scale:.2 1}22%{opacity:1;scale:1 1}90%{scale:1 .3}}
 @keyframes sparks{24%{opacity:1;scale:.55}78%{opacity:.62;scale:1.35}}
 @media(prefers-reduced-motion:reduce){.fighter img,.impact::before,.impact::after{animation:none!important}.impact::before,.impact::after{opacity:.75}}
-.skill-picker{min-width:0;margin:3px 0;border:1px solid #8d79b9;border-radius:10px;padding:6px 8px}.skill-picker select{display:block;width:100%;min-height:42px;background:#292744;color:#fff;border:1px solid #a18cca;border-radius:8px;font:inherit}.skill-picker small{display:block;margin-top:5px}.skill-change{display:flex;gap:8px;align-items:center;margin-top:5px}
+.skill-picker{min-width:0;margin:3px 0;border:1px solid #8d79b9;border-radius:10px;padding:6px 8px}.skill-picker select{display:block;width:100%;min-height:42px;background:#292744;color:#fff;border:1px solid #a18cca;border-radius:8px;font:inherit}.skill-options{display:grid;gap:4px}.skill-option{display:flex;gap:8px;align-items:center;text-align:left;min-height:42px;padding:7px 10px;background:#292744;color:#fff;border:1px solid #74668e;border-radius:8px;font:inherit}.skill-option[aria-pressed="true"]{background:#453364;border-color:#e3b5ff;color:#ffe0a1}.skill-option:disabled{opacity:.5}.skill-pointer{width:1em;flex:none}.skill-picker small{display:block;margin-top:5px}.skill-change{display:flex;gap:8px;align-items:center;margin-top:5px}
 .cutin,.verdict{position:absolute;z-index:5;pointer-events:none;inset:0;display:grid;place-content:center;text-align:center}
 .cutin{overflow:hidden;background:linear-gradient(115deg,#2e1e62f0,#5a2a7bee 50%,#c17c1de8);border-block:2px solid #ffe2a1;animation:cutin .76s ease-out}
 .cutin img{position:absolute;inset:-23% auto -23% -4%;width:58%;height:146%;object-fit:contain;filter:drop-shadow(0 0 12px #ffcc86)}
@@ -138,7 +138,8 @@ main:has(#battle:not([hidden])){padding-top:8px}main:has(#battle:not([hidden])) 
 <p id="status" class="message" aria-live="polite"></p>
 <fieldset id="skill-picker" class="skill-picker" hidden>
 <legend>モンスターのスキル（1試合に1つ）</legend>
-<select id="skill" aria-label="今回使うスキル"><option value="">使わない</option><option value="change">数字チェンジ</option><option value="reveal">数字オープン</option><option value="hide">ブロックかくし</option><option value="check">数字チェック</option><option value="swap">ならび替え</option><option value="mark">ヒットの目印</option></select>
+<input id="skill" type="hidden" value="">
+<div id="skill-options" class="skill-options" role="group" aria-label="今回使うスキル"></div>
 <small id="skill-hint" class="muted"></small>
 <label class="skill-change" id="skill-change" hidden>変更後の数 <input id="new-secret" type="text" inputmode="numeric" autocomplete="off" maxlength="3" form="guess-form"></label>
 <label class="skill-change" id="skill-check" hidden>調べる数字 <input id="check-digit" type="text" inputmode="numeric" autocomplete="off" maxlength="1" form="guess-form"></label>
@@ -583,12 +584,27 @@ function renderSkill() {
   const player = room.players[room.seat];
   const select = $('skill');
   const available = player.skills;
-  for (const option of select.options) option.hidden = Boolean(option.value) && !available.includes(option.value);
-  select.querySelector('option[value="reveal"]').disabled = !room.canReveal;
-  select.querySelector('option[value="mark"]').disabled = !room.canMark;
-  select.querySelector('option[value="hide"]').disabled = room.turn >= 12;
-  if (select.selectedOptions[0]?.disabled || select.selectedOptions[0]?.hidden || player.usedSkill) select.value = '';
-  $('skill-picker').disabled = player.usedSkill || sending || animating || player.ready;
+  const unavailable = skill => skill === 'reveal' ? !room.canReveal : skill === 'mark' ? !room.canMark : skill === 'hide' ? room.turn >= 12 : false;
+  if (!available.includes(select.value) || unavailable(select.value) || player.usedSkill) select.value = '';
+  const locked = player.usedSkill || sending || animating || player.ready;
+  $('skill-picker').disabled = locked;
+  const options = ['', ...available.filter(skill => Object.hasOwn(skillLabels, skill))];
+  $('skill-options').replaceChildren(...options.map(skill => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'skill-option';
+    button.setAttribute('aria-pressed', String(select.value === skill));
+    button.disabled = locked || unavailable(skill);
+    const pointer = document.createElement('span');
+    pointer.className = 'skill-pointer';
+    pointer.setAttribute('aria-hidden', 'true');
+    pointer.textContent = select.value === skill ? '►' : '';
+    const label = document.createElement('span');
+    label.textContent = skill ? skillLabels[skill] : '使わない（攻撃する）';
+    button.append(pointer, label);
+    button.onclick = () => { select.value = skill; select.onchange(); $('skill-options').querySelector('[aria-pressed="true"]')?.focus(); };
+    return button;
+  }));
   $('skill-change').hidden = select.value !== 'change' && select.value !== 'swap';
   $('skill-check').hidden = select.value !== 'check';
   $('guess').hidden = Boolean(select.value);
